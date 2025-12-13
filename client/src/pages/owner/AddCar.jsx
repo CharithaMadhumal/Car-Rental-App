@@ -1,25 +1,66 @@
 import React, { useState } from 'react'
 import Title from '../../components/owner/Title';
 import { assets } from '../../assets/assets';
+import { useAppContext } from '../../context/AppContext';
+import toast from 'react-hot-toast';
 
 const AddCar = () => {
+
+  const {axios, currency} = useAppContext();
 
   const [image, setImage] = useState(null);
   const [car, setCar] = useState({
 
     brand: '',
+    year: 0,
     model: '',
-    pricePerDay: '',
+    pricePerDay: 0,
     category: '',
     transmission: '',
     fuel_type: '',
-    seating_capacity: '',
+    seating_capacity: 0,
     location: '',
     description: '',
   })
 
+  const [isLoading, setIsLoading] = useState(false)
+
   const onSubmitHandler = async (e) => {
     e.preventDefault();
+    if(isLoading) return null
+
+    setIsLoading(true)
+    try {
+       const formData = new FormData()
+       formData.append('image', image)
+       formData.append('carData', JSON.stringify(car))
+
+       const {data} = await axios.post('/api/owner/add-car', formData)
+
+       if(data.success){
+        toast.success(data.message)
+        setImage(null)
+        setCar({
+          brand: '',
+          year: 0,
+          model: '',
+          pricePerDay: 0,
+          category: '',
+          transmission: '',
+          fuel_type: '',
+          seating_capacity: 0,
+          location: '',
+          description: '',
+        })
+       }else{
+        toast.error(data.message)
+       }
+    } catch (error) {
+        toast.error(error.message)
+    }finally{
+      setIsLoading(false)
+    }
+
   }
 
   return (
@@ -121,10 +162,10 @@ const AddCar = () => {
             <select onChange={e => setCar({ ...car, location: e.target.value })} value={car.location} className='px-3 py-2 mt-1 border-borderColor
             rounded-md outline-none'>
               <option value="" >Select a location</option>
-              <option value="Gas">New York</option>
-              <option value="Diesel">Los Angeles</option>
-              <option value="Petrol">Houston</option>
-              <option value="Electric">Chicago</option>
+              <option value="New York">New York</option>
+              <option value="Los Angeles">Los Angeles</option>
+              <option value="Houston">Houston</option>
+              <option value="Chicago">Chicago</option>
 
 
             </select>
@@ -142,7 +183,7 @@ const AddCar = () => {
 
         <button className='flex items-center gap-2 px-4 py-2.5 mt-4 bg-primary text-white rounded-md font-medium w-max cursor-pointer'>
           <img src={assets.tick_icon} alt='' />
-          List Your Car
+         {isLoading ? 'Listing...' : 'List Your Car'}
         </button>
 
 
